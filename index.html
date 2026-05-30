@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TasteLink: Taste Preview App</title>
+    <!-- Using Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a vibrant, modern prototype look */
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #e2e8f0; 
+        }
+        .app-container {
+            background-color: #ffffff;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #f3f4f6;
+        }
+        .action-button {
+            transition: all 0.2s ease;
+        }
+        .action-button:active {
+            transform: scale(0.95);
+        }
+        
+        /* Custom Range Slider styling */
+        input[type=range] {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #15803d; /* Nigerian Green */
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #d1d5db;
+            border-radius: 2px;
+        }
+        
+        /* Brand Colors */
+        .text-brand { color: #15803d; }
+        .bg-brand { background-color: #15803d; }
+
+        /* Custom Animation for new orders */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-in {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+
+        /* Custom Select Styling */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex justify-center text-gray-800">
+
+    <!-- Mobile Device Mockup Container -->
+    <div class="app-container w-full max-w-md rounded-[2.5rem] overflow-hidden flex flex-col h-[850px] max-h-[90vh] relative border-8 border-gray-900">
+        
+        <!-- Custom Toast Notification (Hidden by default) -->
+        <div id="app-toast" class="absolute top-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-5 py-3 rounded-full text-sm font-bold z-50 transition-opacity duration-300 opacity-0 pointer-events-none shadow-lg whitespace-nowrap">
+            Notification Message
+        </div>
+
+        <!-- App Header -->
+        <header class="p-5 flex justify-between items-center bg-white border-b border-gray-100 z-10">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                    T
+                </div>
+                <div class="text-2xl font-extrabold tracking-tight text-brand">TasteLink</div>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 hover:bg-gray-200 cursor-pointer transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="flex-1 overflow-y-auto bg-gray-50 pb-24">
+            
+            <!-- ================= VIEW: HOME ================= -->
+            <div id="view-home" class="p-5 space-y-6 block">
+                <!-- Section Title -->
+                <div class="bg-green-100 p-4 rounded-2xl border border-green-200">
+                    <p class="text-sm text-green-700">Connect your TasteLink hardware to sample the flavor before ordering!</p>
+                </div>
+
+                <!-- Food Item Card 1: Jollof -->
+                <div class="card-shadow bg-white p-4 rounded-2xl flex flex-col gap-3">
+                    <div class="h-40 w-full rounded-xl overflow-hidden shadow-inner border border-gray-100 bg-gray-200 flex items-center justify-center text-gray-400 text-sm font-medium text-center px-4">
+                        <img src="jollof.jpg" alt="Smoky Party Jollof" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span style="display:none;">Save your Jollof picture as "jollof.jpg" in the same folder</span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-xl text-gray-900">Smoky Party Jollof Rice with Turkey and plantain</h2>
+                        <p class="text-sm text-gray-500 mt-1">Authentic firewood jollof served with fried plantain and peppered turkey.</p>
+                    </div>
+                    <div class="mt-2 pt-3 border-t border-gray-100">
+                        <div class="flex justify-between items-end mb-3">
+                            <span class="font-extrabold text-2xl text-gray-900">₦4,500</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="attemptTastePreview('Smoky Party Jollof', {sweet: 15, salty: 70, sour: 20, bitter: 10, umami: 90, spicy: 85}, ['vegetarian', 'pescatarian', 'halal'])" class="flex-1 action-button bg-orange-100 text-orange-600 py-2.5 text-sm font-bold rounded-xl flex justify-center items-center gap-1 hover:bg-orange-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Preview
+                            </button>
+                            <button onclick="attemptAddToCart('Smoky Party Jollof', 4500, ['vegetarian', 'pescatarian', 'halal'])" class="flex-1 action-button bg-brand text-white py-2.5 text-sm font-bold rounded-xl flex justify-center items-center gap-1 hover:bg-green-700 shadow-md shadow-green-200">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Item Card 2: Suya -->
+                <div class="card-shadow bg-white p-4 rounded-2xl flex flex-col gap-3">
+                    <div class="h-40 w-full rounded-xl overflow-hidden shadow-inner border border-gray-100 bg-gray-200 flex items-center justify-center text-gray-400 text-sm font-medium text-center px-4">
+                        <img src="suya.jpg" alt="Spicy Beef Suya" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span style="display:none;">Save your Suya picture as "suya.jpg" in the same folder</span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-xl text-gray-900">Spicy Beef Suya</h2>
+                        <p class="text-sm text-gray-500 mt-1">Premium grilled beef slices marinated in authentic Yaji spice mix with fresh onions.</p>
+                    </div>
+                    <div class="mt-2 pt-3 border-t border-gray-100">
+                        <div class="flex justify-between items-end mb-3">
+                            <span class="font-extrabold text-2xl text-gray-900">₦3,000</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="attemptTastePreview('Spicy Beef Suya', {sweet: 5, salty: 75, sour: 5, bitter: 15, umami: 95, spicy: 100}, ['vegetarian', 'pescatarian'])" class="flex-1 action-button bg-orange-100 text-orange-600 py-2.5 text-sm font-bold rounded-xl flex justify-center items-center gap-1 hover:bg-orange-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Preview
+                            </button>
+                            <button onclick="attemptAddToCart('Spicy Beef Suya', 3000, ['vegetarian', 'pescatarian'])" class="flex-1 action-button bg-brand text-white py-2.5 text-sm font-bold rounded-xl flex justify-center items-center gap-1 hover:bg-green-700 shadow-md shadow-green-200">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Item Card 3: Pepper Soup -->
+                <div class="card-shadow bg-white p-4 rounded-2xl flex flex-col gap-3">
+                    <div class="h-40 w-full rounded-xl overflow-hidden shadow-inner border border-gray-100 bg-gray-200 flex items-center justify-center text-gray-400 text-sm font-medium text-center px-4">
+                        <img src="peppersoup.jpg" alt="Catfish Pepper Soup" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <span style="display:none;">Save your Pepper Soup picture as "peppersoup.jpg" in the same folder</span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-xl text-gray-900">Catfish Pepper Soup</h2>
+                        <p class="text-sm text-gray-500 mt-1">Freshly prepared catfish in a spicy, aromatic broth with native scent leaves.</p>
+                    </div>
+                    <div class="mt-2 pt-3 border-t border-gray-100">
+                        <div class="flex justify-between items-end mb-3">
+                            <span class="font-extrabold text-2xl text-gray-900">₦6,500</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="attemptTastePreview('Catfish Pepper Soup', {sweet: 5, salty: 65, sour: 15, bitter: 30, umami: 85, spicy: 95}, ['vegetarian'])" class="flex-1 action-button bg-orange-100 text-orange-600 py-2.5 text-sm font-bold rounded-xl flex justify-center items-center gap-1 hover:bg-orange-200 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Preview
+                            </button>
+                            <button onclick="attemptAddToCart('Catfish Pepper Soup', 6500, ['vegetarian'])" class="flex-1 action-button bg-brand text-white py-2.5 text-sm font-bold rounded-xl flex justify-center items-center gap-1 hover:bg-green-700 shadow-md shadow-green-200">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center p-4 text-gray-400 text-sm font-medium">
+                    — End of Menu —
+                </div>
+            </div>
+
+            <!-- ================= VIEW: ORDERS ================= -->
+            <div id="view-orders" class="p-5 space-y-5 hidden">
+                <h1 class="text-2xl font-black text-gray-900 mb-1">My Orders</h1>
+                
+                <!-- Sub-Navigation Toggle for intuitive flow -->
+                <div class="flex bg-gray-200 p-1.5 rounded-xl shadow-inner mb-6">
+                    <button id="tab-btn-checkout" onclick="switchOrdersTab('checkout')" class="flex-1 bg-white shadow-sm text-gray-900 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2">
+                        Checkout <span id="checkout-badge" class="hidden bg-brand text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button id="tab-btn-history" onclick="switchOrdersTab('history')" class="flex-1 text-gray-500 hover:text-gray-700 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2">
+                        History
+                    </button>
+                </div>
+
+                <!-- SUB-VIEW: CHECKOUT (CART) -->
+                <div id="orders-checkout-view" class="block space-y-4">
+                    
+                    <!-- Empty Cart State -->
+                    <div id="cart-empty-state" class="text-center py-12 px-4 flex flex-col items-center">
+                        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4 text-gray-300">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-lg">Your cart is empty</h3>
+                        <p class="text-sm text-gray-500 mt-1">Browse the home page to add delicious meals to your order.</p>
+                        <button onclick="switchView('home')" class="mt-6 text-brand font-bold text-sm bg-green-50 px-4 py-2 rounded-lg hover:bg-green-100 transition">Browse Menu</button>
+                    </div>
+
+                    <!-- Populated Cart State -->
+                    <div id="cart-content" class="hidden card-shadow bg-white p-5 rounded-2xl flex flex-col gap-3 border-2 border-brand relative overflow-hidden">
+                        <div class="absolute top-0 left-0 bg-brand text-white text-[10px] font-bold px-3 py-1 rounded-br-lg">Ready to Pay</div>
+                        <h2 class="font-bold text-lg text-gray-900 border-b border-gray-100 pb-2 mt-2">Order Summary</h2>
+                        
+                        <div id="cart-items" class="space-y-3 py-2">
+                            <!-- Items inject here -->
+                        </div>
+                        
+                        <div class="flex justify-between items-center pt-3 border-t border-gray-100 font-extrabold text-xl text-gray-900">
+                           <span>Total</span>
+                           <span id="cart-total">₦0</span>
+                        </div>
+                        
+                        <button onclick="confirmAndPay()" id="pay-btn" class="action-button w-full bg-brand text-white py-3.5 rounded-xl font-bold mt-4 shadow-lg shadow-green-200 flex justify-center items-center gap-2 hover:bg-green-700">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Confirm & Pay
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW: HISTORY (ACTIVE & PAST ORDERS) -->
+                <div id="orders-history-view" class="hidden space-y-6">
+                    <div class="flex items-center justify-between text-sm font-bold text-gray-500 uppercase tracking-wider">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Track & Reorder
+                        </div>
+                        <button onclick="confirmClearHistory()" class="text-xs text-red-500 hover:text-red-700 flex items-center gap-1 normal-case bg-red-50 px-2 py-1 rounded-md transition shadow-sm border border-red-100">
+                            Clear History
+                        </button>
+                    </div>
+                    
+                    <!-- Container for all orders to allow dynamic adding -->
+                    <div id="orders-list" class="space-y-5">
+                        <!-- Active Order -->
+                        <div class="card-shadow bg-white p-5 rounded-2xl flex flex-col gap-3 border-l-4 border-orange-500">
+                            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                                <span class="text-xs font-bold text-gray-400">ORDER #TL-9021</span>
+                                <span class="text-xs font-bold text-orange-600 bg-orange-100 px-3 py-1 rounded-full animate-pulse flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Preparing
+                                </span>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-lg text-gray-900">Spicy Beef Suya (x2)</h2>
+                                <p class="text-sm text-gray-500">Est. Delivery: 15 Mins • Today, 1:45 PM</p>
+                            </div>
+                            <div class="pt-3 flex justify-between items-end border-t border-gray-50">
+                                <div>
+                                    <span class="block text-xs font-semibold text-gray-400">Total</span>
+                                    <span class="font-extrabold text-2xl text-gray-900">₦6,000</span>
+                                </div>
+                                <button onclick="trackOrder(this)" class="action-button px-5 py-2.5 bg-orange-100 text-orange-600 rounded-xl text-sm font-bold hover:bg-orange-200 transition flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    Track Order
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Past Order -->
+                        <div class="card-shadow bg-white p-5 rounded-2xl flex flex-col gap-3">
+                            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                                <span class="text-xs font-bold text-gray-400">ORDER #TL-8492</span>
+                                <span class="text-xs font-bold text-green-700 bg-green-100 px-3 py-1 rounded-full flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Delivered
+                                </span>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-lg text-gray-900">Smoky Party Jollof Rice</h2>
+                                <p class="text-sm text-gray-500">1 Item • 28 May 2026</p>
+                            </div>
+                            <div class="pt-3 flex justify-between items-end border-t border-gray-50">
+                                <div>
+                                    <span class="block text-xs font-semibold text-gray-400">Total</span>
+                                    <span class="font-extrabold text-2xl text-gray-900">₦4,500</span>
+                                </div>
+                                <button onclick="attemptAddToCart('Smoky Party Jollof Rice', 4500, ['vegetarian', 'pescatarian', 'halal'])" class="action-button px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-200 transition flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                    Reorder
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW: PROFILE ================= -->
+            <div id="view-profile" class="p-5 space-y-6 hidden">
+                <!-- User Banner -->
+                <div class="bg-brand p-5 rounded-2xl flex items-center gap-4 text-white shadow-md shadow-green-200">
+                    <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center text-brand font-black text-2xl shadow-inner">
+                        TO
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold mb-0">Toluwani O.</h1>
+                        <p class="text-sm opacity-90">Taste Explorer Level 4</p>
+                    </div>
+                </div>
+
+                <!-- Hardware Status -->
+                <div class="card-shadow bg-white p-5 rounded-2xl flex flex-col gap-4">
+                    <h3 class="font-bold text-gray-800 border-b border-gray-100 pb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                        Hardware Setup
+                    </h3>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-gray-600">TasteLink Node v2.0</span>
+                        <span class="text-xs font-bold text-brand bg-green-50 px-3 py-1 rounded-lg border border-green-200">Connected</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-gray-600">Battery Level</span>
+                        <span class="text-sm font-bold text-gray-800">84%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium text-gray-600">Flavor Cartridges</span>
+                        <span class="text-sm font-bold text-orange-500">Refill Soon</span>
+                    </div>
+                </div>
+
+                <!-- Taste Preferences -->
+                <div class="card-shadow bg-white p-5 rounded-2xl flex flex-col gap-5">
+                    <h3 class="font-bold text-gray-800 border-b border-gray-100 pb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                        My Dietary Profile
+                    </h3>
+
+                    <!-- Intuitive Dropdown: Diet -->
+                    <div class="flex justify-between items-center">
+                        <label for="dietSelect" class="text-sm font-medium text-gray-600">Dietary Limits</label>
+                        <div class="relative w-36">
+                            <select id="dietSelect" onchange="updateDietPref(this.value)" class="block w-full bg-gray-50 border border-gray-200 text-gray-700 font-bold py-2 px-3 pr-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand cursor-pointer text-sm transition">
+                                <option value="none">None</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="halal">Halal</option>
+                                <option value="pescatarian">Pescatarian</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="signout-btn" onclick="mockSignOut()" class="action-button w-full py-4 bg-white border border-gray-200 text-red-500 font-bold rounded-xl card-shadow hover:bg-red-50 transition flex justify-center items-center gap-2 mt-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    Sign Out
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="border-t border-gray-200 p-4 bg-white flex justify-around absolute bottom-0 w-full rounded-b-[2rem] shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10">
+            <div id="nav-home" onclick="switchView('home')" class="flex flex-col items-center text-brand cursor-pointer transition">
+                <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                <span class="text-[10px] font-bold">Home</span>
+            </div>
+            <div id="nav-orders" onclick="switchView('orders')" class="flex flex-col items-center text-gray-400 hover:text-gray-600 cursor-pointer transition relative">
+                <!-- Cart Notification Dot (Hidden by default) -->
+                <div id="cart-dot" class="absolute top-0 right-5 w-2 h-2 bg-red-500 rounded-full hidden border border-white"></div>
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                <span class="text-[10px] font-medium">Orders</span>
+            </div>
+            <div id="nav-profile" onclick="switchView('profile')" class="flex flex-col items-center text-gray-400 hover:text-gray-600 cursor-pointer transition">
+                <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <span class="text-[10px] font-medium">Profile</span>
+            </div>
+        </nav>
+
+        <!-- DIETARY WARNING MODAL -->
+        <div id="dietWarningModal" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm hidden flex-col justify-center items-center z-[60] px-4 rounded-[2.5rem] overflow-hidden">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-xs flex flex-col items-center text-center shadow-2xl scale-95 opacity-0 transition-all duration-300" id="dietWarningContent">
+                <div class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4 border-4 border-red-50">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="font-black text-xl text-gray-900 mb-2">Dietary Conflict!</h3>
+                <p class="text-sm text-gray-500 mb-6" id="dietWarningText">This dish conflicts with your diet.</p>
+                <div class="flex gap-3 w-full">
+                    <button onclick="closeDietWarning()" class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition">Cancel</button>
+                    <button onclick="proceedDespiteWarning()" class="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg shadow-red-200 hover:bg-red-600 transition">Proceed</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLEAR HISTORY CONFIRMATION MODAL -->
+        <div id="clearHistoryModal" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm hidden flex-col justify-center items-center z-[60] px-4 rounded-[2.5rem] overflow-hidden">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-xs flex flex-col items-center text-center shadow-2xl scale-95 opacity-0 transition-all duration-300" id="clearHistoryContent">
+                <div class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4 border-4 border-red-50">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </div>
+                <h3 class="font-black text-xl text-gray-900 mb-2">Clear History?</h3>
+                <p class="text-sm text-gray-500 mb-6">Are you sure you want to clear your order history? This action cannot be undone.</p>
+                <div class="flex gap-3 w-full">
+                    <button onclick="closeClearHistoryModal()" class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition">Cancel</button>
+                    <button onclick="executeClearHistory()" class="flex-1 py-3 bg-red-500 text-white font-bold rounded-xl shadow-lg shadow-red-200 hover:bg-red-600 transition">Yes, Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASTE DISPLAY INTERFACE MODAL -->
+        <div id="tasteModal" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm hidden flex-col justify-end z-50 rounded-[2.5rem] overflow-hidden">
+            <div class="bg-white rounded-t-[2rem] p-6 h-[85%] flex flex-col relative transform translate-y-full transition-transform duration-300 shadow-[0_-10px_40px_rgba(0,0,0,0.2)]" id="modalContent">
+                
+                <button onclick="closeTasteModal()" class="absolute top-5 right-5 w-8 h-8 flex justify-center items-center font-bold text-gray-400 bg-gray-100 rounded-full hover:bg-gray-200 hover:text-gray-600 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                
+                <div class="text-center mb-6 mt-2">
+                    <span class="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-brand text-xs font-bold rounded-full mb-3">
+                        <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span>
+                        TasteLink Hardware Connected
+                    </span>
+                    <h2 class="text-2xl font-black text-gray-900" id="modalTitle">Dish Name</h2>
+                    <p class="text-sm text-gray-500 mt-1" id="modalSubtitle">Adjust & Preview Digital Flavor Profile</p>
+                </div>
+
+                <!-- Hardware Simulation Graphic -->
+                <div class="border border-gray-200 rounded-2xl p-4 mb-6 bg-gray-50 flex items-center justify-center gap-4 card-shadow">
+                    <div class="w-14 h-14 rounded-full bg-white flex items-center justify-center shadow-sm relative">
+                        <div class="absolute inset-0 rounded-full border-2 border-brand opacity-20 animate-ping"></div>
+                        <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                    </div>
+                    <div class="text-sm font-bold text-gray-700 flex-1" id="deviceStatus">
+                        Ready to synthesize...
+                    </div>
+                </div>
+
+                <!-- Taste Profile Sliders -->
+                <div class="flex-1 overflow-y-auto space-y-5 pr-2">
+                    <p class="text-xs font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100 pb-2">Drag to Customize Flavor</p>
+                    
+                    <div class="flex items-center gap-4">
+                        <label class="w-16 text-sm font-semibold text-gray-700">Sweet</label>
+                        <input type="range" id="valSweet" min="0" max="100">
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="w-16 text-sm font-semibold text-gray-700">Salty</label>
+                        <input type="range" id="valSalty" min="0" max="100">
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="w-16 text-sm font-semibold text-gray-700">Sour</label>
+                        <input type="range" id="valSour" min="0" max="100">
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="w-16 text-sm font-semibold text-gray-700">Bitter</label>
+                        <input type="range" id="valBitter" min="0" max="100">
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="w-16 text-sm font-semibold text-gray-700">Umami</label>
+                        <input type="range" id="valUmami" min="0" max="100">
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <label class="w-16 text-sm font-semibold text-orange-600">Spicy</label>
+                        <input type="range" id="valSpicy" min="0" max="100" style="accent-color: #f97316;">
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button id="activateBtn" onclick="simulateTaste()" class="action-button w-full py-4 mt-6 text-lg font-bold text-white rounded-xl bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-200 transition flex justify-center items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Start Taste Preview
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // NAVIGATION LOGIC
+        function switchView(targetView) {
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-orders').classList.add('hidden');
+            document.getElementById('view-profile').classList.add('hidden');
+            document.getElementById('view-home').classList.remove('block');
+            document.getElementById('view-orders').classList.remove('block');
+            document.getElementById('view-profile').classList.remove('block');
+
+            document.getElementById('view-' + targetView).classList.remove('hidden');
+            document.getElementById('view-' + targetView).classList.add('block');
+
+            const navIds = ['nav-home', 'nav-orders', 'nav-profile'];
+            navIds.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('text-brand');
+                el.classList.add('text-gray-400');
+                const svg = el.querySelector('svg');
+                if(id === 'nav-home') {
+                    svg.setAttribute('fill', 'none');
+                    svg.setAttribute('stroke', 'currentColor');
+                    svg.setAttribute('stroke-width', '2');
+                }
+            });
+
+            const activeNav = document.getElementById('nav-' + targetView);
+            activeNav.classList.remove('text-gray-400');
+            activeNav.classList.add('text-brand');
+            
+            if(targetView === 'home') {
+                const svg = activeNav.querySelector('svg');
+                svg.setAttribute('fill', 'currentColor');
+                svg.removeAttribute('stroke');
+            }
+            
+            // Auto-open Checkout tab if navigating to Orders and Cart has items
+            if(targetView === 'orders') {
+                if(cart.length > 0) {
+                    switchOrdersTab('checkout');
+                } else {
+                    switchOrdersTab('history');
+                }
+            }
+        }
+
+        // SUB-NAVIGATION LOGIC FOR ORDERS PAGE
+        function switchOrdersTab(tab) {
+            const checkoutBtn = document.getElementById('tab-btn-checkout');
+            const historyBtn = document.getElementById('tab-btn-history');
+            const checkoutView = document.getElementById('orders-checkout-view');
+            const historyView = document.getElementById('orders-history-view');
+
+            if(tab === 'checkout') {
+                checkoutBtn.classList.add('bg-white', 'shadow-sm', 'text-gray-900');
+                checkoutBtn.classList.remove('text-gray-500', 'hover:text-gray-700');
+                historyBtn.classList.remove('bg-white', 'shadow-sm', 'text-gray-900');
+                historyBtn.classList.add('text-gray-500', 'hover:text-gray-700');
+
+                checkoutView.classList.remove('hidden');
+                historyView.classList.add('hidden');
+            } else {
+                historyBtn.classList.add('bg-white', 'shadow-sm', 'text-gray-900');
+                historyBtn.classList.remove('text-gray-500', 'hover:text-gray-700');
+                checkoutBtn.classList.remove('bg-white', 'shadow-sm', 'text-gray-900');
+                checkoutBtn.classList.add('text-gray-500', 'hover:text-gray-700');
+
+                historyView.classList.remove('hidden');
+                checkoutView.classList.add('hidden');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('app-toast');
+            toast.innerText = message;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // --- UPDATED: CART & CHECKOUT LOGIC ---
+        let cart = [];
+        
+        function updateCartUI() {
+            const emptyState = document.getElementById('cart-empty-state');
+            const cartContent = document.getElementById('cart-content');
+            const cartItemsDiv = document.getElementById('cart-items');
+            const cartTotalSpan = document.getElementById('cart-total');
+            const cartDot = document.getElementById('cart-dot');
+            const checkoutBadge = document.getElementById('checkout-badge');
+            
+            if(cart.length === 0) {
+                emptyState.classList.remove('hidden');
+                cartContent.classList.add('hidden');
+                cartDot.classList.add('hidden');
+                checkoutBadge.classList.add('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            cartContent.classList.remove('hidden');
+            cartDot.classList.remove('hidden'); 
+            
+            checkoutBadge.innerText = cart.length;
+            checkoutBadge.classList.remove('hidden');
+            
+            cartItemsDiv.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                total += item.price;
+                cartItemsDiv.innerHTML += `
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="font-medium text-gray-700">${item.name}</span>
+                        <span class="font-bold text-gray-900">₦${item.price.toLocaleString()}</span>
+                    </div>
+                `;
+            });
+            
+            cartTotalSpan.innerText = `₦${total.toLocaleString()}`;
+        }
+        
+        function addToCart(dishName, price) {
+            cart.push({ name: dishName, price: price });
+            updateCartUI();
+            showToast(`${dishName} added to order! Go to Orders to pay.`);
+        }
+
+        function confirmAndPay() {
+            if(cart.length === 0) return;
+            
+            const btn = document.getElementById('pay-btn');
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = `
+                <svg class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg> Processing Payment...`;
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                showToast("Payment Successful! Order confirmed.");
+                
+                // Create Order Info
+                const orderId = Math.floor(Math.random() * 9000) + 1000;
+                let itemNameStr = cart.length === 1 ? cart[0].name : `${cart[0].name} & ${cart.length - 1} more items`;
+                let totalCost = cart.reduce((sum, item) => sum + item.price, 0);
+                
+                // Inject new active order into the History list
+                const newOrderHTML = `
+                    <div class="card-shadow bg-white p-5 rounded-2xl flex flex-col gap-3 border-l-4 border-orange-500 animate-slide-in">
+                        <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                            <span class="text-xs font-bold text-gray-400">ORDER #TL-${orderId}</span>
+                            <span class="text-xs font-bold text-orange-600 bg-orange-100 px-3 py-1 rounded-full animate-pulse flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Preparing
+                            </span>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-lg text-gray-900">${itemNameStr}</h2>
+                            <p class="text-sm text-gray-500">Est. Delivery: 25 Mins • Just now</p>
+                        </div>
+                        <div class="pt-3 flex justify-between items-end border-t border-gray-50">
+                            <div>
+                                <span class="block text-xs font-semibold text-gray-400">Total</span>
+                                <span class="font-extrabold text-2xl text-gray-900">₦${totalCost.toLocaleString()}</span>
+                            </div>
+                            <button onclick="trackOrder(this)" class="action-button px-5 py-2.5 bg-orange-100 text-orange-600 rounded-xl text-sm font-bold hover:bg-orange-200 transition flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track Order
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('orders-list').insertAdjacentHTML('afterbegin', newOrderHTML);
+                
+                // Clear Cart and Switch to Tracking Tab
+                cart = [];
+                updateCartUI();
+                switchOrdersTab('history');
+                
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                
+            }, 2000);
+        }
+
+        // --- DIETARY WARNING LOGIC ---
+        let currentDietLimit = 'none';
+        let pendingAction = null;
+
+        function updateDietPref(val) {
+            currentDietLimit = val;
+            showToast("Dietary preference updated to: " + val.charAt(0).toUpperCase() + val.slice(1));
+        }
+
+        function attemptTastePreview(dishName, profile, conflicts) {
+            if (currentDietLimit !== 'none' && conflicts.includes(currentDietLimit)) {
+                showDietWarning(dishName, () => openTasteModal(dishName, profile));
+            } else {
+                openTasteModal(dishName, profile);
+            }
+        }
+
+        function attemptAddToCart(dishName, price, conflicts) {
+            if (currentDietLimit !== 'none' && conflicts.includes(currentDietLimit)) {
+                showDietWarning(dishName, () => addToCart(dishName, price));
+            } else {
+                addToCart(dishName, price);
+            }
+        }
+
+        function showDietWarning(dishName, callback) {
+            pendingAction = callback;
+            const warningText = document.getElementById('dietWarningText');
+            const formattedDiet = currentDietLimit.charAt(0).toUpperCase() + currentDietLimit.slice(1);
+            warningText.innerHTML = `<strong>${dishName}</strong> contains ingredients that conflict with your <strong>${formattedDiet}</strong> restriction.`;
+            
+            const modal = document.getElementById('dietWarningModal');
+            const content = document.getElementById('dietWarningContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeDietWarning() {
+            const modal = document.getElementById('dietWarningModal');
+            const content = document.getElementById('dietWarningContent');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+            pendingAction = null;
+        }
+
+        function proceedDespiteWarning() {
+            if (pendingAction) {
+                pendingAction();
+            }
+            closeDietWarning();
+        }
+
+        // --- EXISTING ORDERS LOGIC (Tracking) ---
+        function trackOrder(btnElement) {
+            const originalHTML = btnElement.innerHTML;
+            btnElement.innerHTML = `
+                <svg class="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg> Locating Rider...`;
+            btnElement.disabled = true;
+            
+            setTimeout(() => {
+                btnElement.innerHTML = `
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg> 
+                At Lekki Toll Gate`;
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHTML;
+                    btnElement.disabled = false;
+                }, 3000);
+            }, 1500);
+        }
+
+        // --- CLEAR HISTORY FUNCTIONALITY ---
+        function confirmClearHistory() {
+            const modal = document.getElementById('clearHistoryModal');
+            const content = document.getElementById('clearHistoryContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeClearHistoryModal() {
+            const modal = document.getElementById('clearHistoryModal');
+            const content = document.getElementById('clearHistoryContent');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function executeClearHistory() {
+            const ordersList = document.getElementById('orders-list');
+            ordersList.innerHTML = `
+                <div class="text-center py-10 flex flex-col items-center opacity-70">
+                    <svg class="w-12 h-12 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <p class="text-sm font-medium text-gray-500">Order history cleared</p>
+                </div>
+            `;
+            closeClearHistoryModal();
+            showToast("Order history has been cleared.");
+        }
+
+        // --- PROFILE SIGN OUT FUNCTIONALITY ---
+        function mockSignOut() {
+            const btn = document.getElementById('signout-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `
+                <svg class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg> Signing Out...`;
+            btn.disabled = true;
+
+            setTimeout(() => {
+                showToast("Signed out successfully.");
+                switchView('home');
+                
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        // TASTE MODAL LOGIC
+        const modal = document.getElementById('tasteModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalTitle = document.getElementById('modalTitle');
+        const deviceStatus = document.getElementById('deviceStatus');
+        const activateBtn = document.getElementById('activateBtn');
+
+        const sliders = {
+            sweet: document.getElementById('valSweet'),
+            salty: document.getElementById('valSalty'),
+            sour: document.getElementById('valSour'),
+            bitter: document.getElementById('valBitter'),
+            umami: document.getElementById('valUmami'),
+            spicy: document.getElementById('valSpicy'),
+        };
+
+        function openTasteModal(dishName, profile) {
+            modalTitle.innerText = dishName;
+            
+            document.getElementById('modalSubtitle').innerHTML = "Adjust & Preview Digital Flavor Profile";
+            
+            for(let key in sliders) {
+                sliders[key].value = profile[key];
+            }
+
+            deviceStatus.innerText = "Ready to synthesize...";
+            deviceStatus.classList.remove('text-brand');
+            deviceStatus.classList.add('text-gray-700');
+            activateBtn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Start Taste Preview`;
+            activateBtn.disabled = false;
+            activateBtn.classList.remove('opacity-50', 'opacity-80', 'cursor-not-allowed', 'bg-gray-400', 'bg-gray-500');
+            activateBtn.classList.add('bg-orange-500', 'hover:bg-orange-600', 'shadow-orange-200');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modalContent.classList.remove('translate-y-full');
+            }, 10);
+        }
+
+        function closeTasteModal() {
+            modalContent.classList.add('translate-y-full');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function simulateTaste() {
+            activateBtn.disabled = true;
+            activateBtn.classList.remove('bg-orange-500', 'hover:bg-orange-600', 'shadow-orange-200');
+            activateBtn.classList.add('opacity-80', 'cursor-not-allowed', 'bg-gray-500');
+            
+            let dots = 0;
+            deviceStatus.innerText = "Mixing custom flavor profile";
+            
+            const interval = setInterval(() => {
+                dots = (dots + 1) % 4;
+                deviceStatus.innerText = "Mixing custom flavor profile" + ".".repeat(dots);
+            }, 400);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                deviceStatus.innerText = "Dispensing! Place tongue on TasteLink node.";
+                deviceStatus.classList.remove('text-gray-700');
+                deviceStatus.classList.add('text-brand');
+                activateBtn.innerText = "Tasting Active...";
+                
+                setTimeout(() => {
+                    closeTasteModal();
+                }, 4000);
+            }, 2500);
+        }
+        
+        // Initialize Default Tab State
+        switchOrdersTab('history');
+    </script>
+</body>
+</html>
